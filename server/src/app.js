@@ -48,4 +48,14 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ error: err.message || 'Server error' });
 });
 
+
+// Serve React build
+app.use(express.static(path.join(__dirname, 'client/dist')));
+
+// SPA fallback — any non-API route returns index.html
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api')) return next();
+  res.sendFile(path.join(__dirname, 'client/dist/index.html'));
+});
+
 module.exports = app;
