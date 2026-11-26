@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
 const mongoose = require('mongoose');
+const path = require('path');
 
 const authRoutes = require('./routes/authRoutes');
 const centreRoutes = require('./routes/centreRoutes');
@@ -49,13 +50,15 @@ app.use((err, req, res, next) => {
 });
 
 
-// Serve React build
-app.use(express.static(path.join(__dirname, 'client/dist')));
+// Serve React frontend build
+const clientBuildPath = path.join(__dirname, '../../client/dist');
 
-// SPA fallback — any non-API route returns index.html
+app.use(express.static(clientBuildPath));
+
+// SPA fallback
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api')) return next();
-  res.sendFile(path.join(__dirname, 'client/dist/index.html'));
-});
 
+  res.sendFile(path.join(clientBuildPath, 'index.html'));
+});
 module.exports = app;

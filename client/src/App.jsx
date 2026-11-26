@@ -9,7 +9,7 @@ import FarmerDash from "./pages/FarmerDash";
 import OfficerDash from "./pages/OfficerDash";
 import AdminDash from "./pages/AdminDash";
 import DashboardLayout from "./components/DashboardLayout";
-
+import SuperAdminDash from "./pages/SuperAdminDash";
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user } = useAuth();
   if (!user) return <Navigate to="/login" />;
