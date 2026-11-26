@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Wheat } from "lucide-react";
 
 const navLinks = [
   { label: "About Us", href: "about" },
@@ -16,23 +17,11 @@ export default function Header() {
           href="#"
         >
           <div className="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-xl bg-emerald-600/30 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform duration-200 shrink-0">
-            <span
-              className="material-symbols-outlined text-[22px] sm:text-[24px] md:text-[26px]"
-              data-weight="fill"
-            >
-              eco
-            </span>
+            <Wheat className="w-[22px] h-[22px] sm:w-[24px] sm:h-[24px] md:w-[26px] md:h-[26px]" />
           </div>
           <div className="truncate">
             <span className="text-sm sm:text-base md:text-headline-md font-headline-md text-white tracking-tight leading-none block truncate">
-              KisanSetu <span className="hidden sm:inline">Procurement</span>
-            </span>
-            <span className="text-[10px] sm:text-[11px] md:text-label-sm font-label-sm text-emerald-200/80 flex items-center gap-1.5 mt-0.5 truncate">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse shrink-0" />
-              <span className="hidden sm:inline">
-                Direct Benefit Transfer (DBT) Mandi Network
-              </span>
-              <span className="sm:hidden">Procurement Portal • DBT</span>
+              AgriSlot <span className="text-emerald-400">PRO</span>
             </span>
           </div>
         </a>

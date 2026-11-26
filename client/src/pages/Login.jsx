@@ -17,16 +17,16 @@ export default function Login() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     // Static Super Admin Check (No DB required)
-    if (phone === '8200075621' && password === 'sbk@1234') {
+    if (phone === "8200075621" && password === "sbk@1234") {
       try {
         // We bypass the standard login and navigate directly
         // Note: For this to work, the AuthContext must allow a manual set-user
         // Since we are using a static login, we can call a modified login or manually set state
-        await login('8200075621', 'sbk@1234');
-        navigate('/superadmin');
+        await login("8200075621", "sbk@1234");
+        navigate("/superadmin");
         return;
       } catch (e) {
         // If the backend rejects it, we force it for the demo if you want,
@@ -37,14 +37,22 @@ export default function Login() {
     try {
       const user = await login(phone, password);
 
-      if (user.role === 'admin') {
-        navigate('/admin');
-      } else if (['procurement_officer', 'reporting_officer', 'weighing_officer', 'grade_officer', 'payment_officer'].includes(user.role)) {
-        navigate('/officer');
-      } else if (user.role === 'farmer') {
-        navigate('/farmer');
+      if (user.role === "admin") {
+        navigate("/admin");
+      } else if (
+        [
+          "procurement_officer",
+          "reporting_officer",
+          "weighing_officer",
+          "grade_officer",
+          "payment_officer",
+        ].includes(user.role)
+      ) {
+        navigate("/officer");
+      } else if (user.role === "farmer") {
+        navigate("/farmer");
       } else {
-        navigate('/login');
+        navigate("/login");
       }
     } catch (e) {
       setError(e.response?.data?.error || "Login failed");
@@ -65,23 +73,6 @@ export default function Login() {
             </span>
             <span>Back</span>
           </Link>
-          <div className="inline-flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-xs">
-              <span
-                className="material-symbols-outlined text-sm"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                agriculture
-              </span>
-            </div>
-            <span className="font-headline-sm font-bold text-primary text-sm tracking-tight">
-              KisanSetu
-            </span>
-          </div>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-primary text-[11px] font-semibold">
-            <span className="material-symbols-outlined text-xs">lock</span>{" "}
-            256-Bit
-          </span>
         </header>
 
         {/* ============ LEFT HERO PANEL (desktop) ============ */}
@@ -105,23 +96,6 @@ export default function Login() {
               </span>
               <span>Back to Home</span>
             </Link>
-            {/* <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white shadow-sm">
-              <div className="w-6 h-6 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-bold text-xs">
-                <span
-                  className="material-symbols-outlined text-sm"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  agriculture
-                </span>
-              </div>
-              <span className="font-headline-sm font-semibold tracking-tight text-white text-xs xl:text-sm">
-                KisanSetu Procurement
-              </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-secondary-fixed-dim" />
-              <span className="text-[11px] text-white/80 font-medium">
-                Govt. Mandi Network
-              </span>
-            </div> */}
           </div>
 
           {/* hero content */}
@@ -146,39 +120,6 @@ export default function Login() {
                 queues, no middlemen, no waiting — just you and your rightful
                 earnings.
               </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <div className="p-3.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 text-white flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center flex-shrink-0 text-white">
-                  <span className="material-symbols-outlined text-xl">
-                    savings
-                  </span>
-                </div>
-                <div>
-                  <p className="text-xs text-white/70 font-medium">
-                    Fair Price
-                  </p>
-                  <p className="text-sm font-bold tracking-tight">
-                    Every grain, honoured
-                  </p>
-                </div>
-              </div>
-              <div className="p-3.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 text-white flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center flex-shrink-0 text-white">
-                  <span className="material-symbols-outlined text-xl">
-                    family_restroom
-                  </span>
-                </div>
-                <div>
-                  <p className="text-xs text-white/70 font-medium">
-                    For Your Family
-                  </p>
-                  <p className="text-sm font-bold tracking-tight">
-                    Peace of mind
-                  </p>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -213,12 +154,6 @@ export default function Login() {
                 <h1 className="text-2xl sm:text-3xl font-headline-lg font-bold text-primary tracking-tight">
                   Sign In
                 </h1>
-                <span className="hidden lg:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm text-xs font-semibold">
-                  <span className="material-symbols-outlined text-sm">
-                    lock
-                  </span>{" "}
-                  256-Bit SSL
-                </span>
               </div>
               <p className="text-body-md text-on-surface-variant font-body-md text-xs sm:text-sm">
                 Enter your credentials to access your procurement bookings and
@@ -354,7 +289,7 @@ export default function Login() {
                 <div className="w-full border-t border-outline-variant" />
               </div>
               <span className="relative bg-surface px-4 text-label-sm font-label-sm text-outline uppercase tracking-wider text-[11px] sm:text-xs">
-                New to KisanSetu?
+                New to AgriSlot PRO?
               </span>
             </div>
 
@@ -366,13 +301,6 @@ export default function Login() {
               >
                 Create an Account / Register Mandi Pass
               </Link>
-              <p className="text-label-sm font-label-sm text-on-surface-variant flex items-center justify-center gap-1 text-xs pt-1">
-                <span className="material-symbols-outlined text-base text-secondary">
-                  support_agent
-                </span>{" "}
-                Need assistance? Toll-free helpline:{" "}
-                <span className="font-bold text-on-surface">1800-180-1551</span>
-              </p>
             </div>
           </div>
         </div>

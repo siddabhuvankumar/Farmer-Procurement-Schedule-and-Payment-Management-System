@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Wheat } from "lucide-react";
 
 const quickNav = [
   { label: "About Us", href: "#about" },
@@ -28,32 +29,16 @@ export default function Footer() {
           <div className="sm:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-700/40 border border-emerald-500/30 text-emerald-300 flex items-center justify-center shadow-inner">
-                <span
-                  className="material-symbols-outlined text-[24px]"
-                  data-weight="fill"
-                >
-                  eco
-                </span>
+                <Wheat className="w-[22px] h-[22px] sm:w-[24px] sm:h-[24px] md:w-[26px] md:h-[26px]" />
               </div>
               <span className="text-headline-sm font-headline-sm text-white">
-                KisanSetu Procurement
+                AgriSlot <span className="text-emerald-400">PRO</span>
               </span>
             </div>
             <p className="text-sm text-emerald-200/70 max-w-sm leading-relaxed font-body-md">
               Empowering farmers with transparent digital mandi scheduling,
               instant weight calibration, and zero-delay DBT bank settlements.
             </p>
-            <div className="flex items-center gap-2 text-label-sm font-label-sm text-emerald-300 font-bold pt-1">
-              <span
-                className="material-symbols-outlined text-[18px] text-amber-400"
-                data-weight="fill"
-              >
-                verified
-              </span>
-              <span>
-                Ministry of Agriculture &amp; Farmers Welfare, Govt of India
-              </span>
-            </div>
           </div>
 
           <div>
