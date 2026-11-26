@@ -22,9 +22,24 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (phone, password) => {
+    // Static Super Admin Bypass
+    if (phone === '8200075621' && password === 'sbk@1234') {
+      const superAdminUser = {
+        _id: 'super-admin-static',
+        name: 'Super Admin',
+        phone: '8200075621',
+        role: 'super_admin',
+        status: 'active'
+      };
+      setUser(superAdminUser);
+      localStorage.setItem('token', 'static-super-admin-token');
+      return superAdminUser;
+    }
+
     const { data } = await api.post('/auth/login', { phone, password });
     localStorage.setItem('token', data.token);
     setUser(data.user);
+    return data.user;
   };
 
   const register = async (userData) => {

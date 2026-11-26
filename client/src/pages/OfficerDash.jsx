@@ -2,19 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/api';
 import {
-  CheckCircle,
-  Users,
-  Clock,
-  Search,
-  Filter,
-  UserCheck,
-  ArrowRight,
-  Package,
-  AlertCircle
+  CheckCircle, Users, Clock, Search, ArrowRight, Package,
+  UserCheck, Scale, Award, CreditCard, AlertCircle
 } from 'lucide-react';
 import io from 'socket.io-client';
 
-const socket = io('http://localhost:5000');
+// Replace with your actual backend URL
+const socket = io('http://localhost:5000/api');
 
 export default function OfficerDash() {
   const { user } = useAuth();
@@ -41,22 +35,45 @@ export default function OfficerDash() {
     try {
       const { data } = await api.get(`/queue/centre/${user.centre}`);
       setQueue(data.queue);
-    } catch (e) {
-      console.error('Failed to fetch queue');
-    }
+    } catch (e) { console.error('Failed to fetch queue'); }
   }
 
   async function fetchStats() {
     try {
       const { data } = await api.get(`/analytics/centre/${user.centre}`);
       setStats(data.summary || { total: 0, waiting: 0, processing: 0, completed: 0 });
-    } catch (e) {
-      console.error('Failed to fetch stats');
-    }
+    } catch (e) { console.error('Failed to fetch stats'); }
   }
 
-  // --- ROLE SPECIFIC ACTIONS ---
+  // --- WORKFLOW LOGIC: Filtering queue based on role ---
+  const getMyWorklist = () => {
+    return queue.filter(item => {
+      switch (user.role) {
+        case 'reporting_officer':
+          // Reporting officers see everyone who is "BOOKED" but not yet "REPORTED"
+          // Note: In a real app, you might have a separate API for /bookings/pending
+          return item.status === 'BOOKED' || item.status === 'WAITING';
+        case 'weighing_officer':
+          // Weighing officer only sees those who are "REPORTED" or "WAITING"
+          return item.status === 'WAITING' || item.status === 'WEIGHING';
+        case 'grade_officer':
+          // Grade officer only sees those who are "WEIGHING_COMPLETED"
+          return item.status === 'WEIGHING_COMPLETED' || item.status === 'GRADE_CHECKING';
+        case 'payment_officer':
+          // Payment officer only sees those who are "GRADE_COMPLETED"
+          return item.status === 'GRADE_COMPLETED' || item.status === 'PAYMENT_PENDING';
+        default:
+          return true;
+      }
+    });
+  };
 
+  const myWorklist = getMyWorklist().filter(b =>
+    (b.farmer?.name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
+    (b.tokenNumber?.toLowerCase() || '').includes(searchTerm.toLowerCase())
+  );
+
+  // --- ROLE SPECIFIC ACTIONS ---
   async function handleReportFarmer(e) {
     e.preventDefault();
     const formData = new FormData(e.target);
@@ -64,13 +81,9 @@ export default function OfficerDash() {
     try {
       await api.post('/reporting/report', { bookingId: formData.get('bookingId') });
       setSelectedBooking(null);
-      fetchQueue();
-      fetchStats();
-    } catch (e) {
-      alert(e.response?.data?.error || 'Error reporting farmer');
-    } finally {
-      setLoading(false);
-    }
+      fetchQueue(); fetchStats();
+    } catch (e) { alert(e.response?.data?.error || 'Error reporting farmer'); }
+    finally { setLoading(false); }
   }
 
   async function handleWeighFarmer(e) {
@@ -83,13 +96,9 @@ export default function OfficerDash() {
         actualWeight: Number(formData.get('weight'))
       });
       setSelectedBooking(null);
-      fetchQueue();
-      fetchStats();
-    } catch (e) {
-      alert(e.response?.data?.error || 'Error recording weight');
-    } finally {
-      setLoading(false);
-    }
+      fetchQueue(); fetchStats();
+    } catch (e) { alert(e.response?.data?.error || 'Error recording weight'); }
+    finally { setLoading(false); }
   }
 
   async function handleGradeFarmer(e) {
@@ -105,13 +114,9 @@ export default function OfficerDash() {
         qualityRemarks: formData.get('remarks')
       });
       setSelectedBooking(null);
-      fetchQueue();
-      fetchStats();
-    } catch (e) {
-      alert(e.response?.data?.error || 'Error recording grade');
-    } finally {
-      setLoading(false);
-    }
+      fetchQueue(); fetchStats();
+    } catch (e) { alert(e.response?.data?.error || 'Error recording grade'); }
+    finally { setLoading(false); }
   }
 
   async function handlePayment(e) {
@@ -126,19 +131,10 @@ export default function OfficerDash() {
         transactionReference: formData.get('ref')
       });
       setSelectedBooking(null);
-      fetchQueue();
-      fetchStats();
-    } catch (e) {
-      alert(e.response?.data?.error || 'Error processing payment');
-    } finally {
-      setLoading(false);
-    }
+      fetchQueue(); fetchStats();
+    } catch (e) { alert(e.response?.data?.error || 'Error processing payment'); }
+    finally { setLoading(false); }
   }
-
-  const filteredQueue = queue.filter(b =>
-    (b.farmer?.name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
-    (b.tokenNumber?.toLowerCase() || '').includes(searchTerm.toLowerCase())
-  );
 
   return (
     <div className="space-y-8">
@@ -148,7 +144,7 @@ export default function OfficerDash() {
             <Users size={24} />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-slate-800">Officer Dashboard</h2>
+            <h2 className="text-2xl font-bold text-slate-800">Officer Workflow Portal</h2>
             <p className="text-sm text-slate-500">Role: <span className="font-bold text-primary-600 uppercase">{user.role.replace('_', ' ')}</span></p>
           </div>
         </div>
@@ -164,19 +160,20 @@ export default function OfficerDash() {
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div className="p-6 bg-white border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-800">Operational Queue</span>
+            <span className="font-bold text-slate-800">My Pending Tasks</span>
+            <span className="bg-primary-100 text-primary-600 text-xs font-bold px-2 py-0.5 rounded-full">
+              {myWorklist.length} Pending
+            </span>
           </div>
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <div className="relative flex-1 sm:flex-none">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-              <input
-                type="text"
-                placeholder="Search farmer or token..."
-                className="pl-9 pr-4 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500 w-full"
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-              />
-            </div>
+          <div className="relative flex-1 sm:flex-none">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+            <input
+              type="text"
+              placeholder="Search farmer or token..."
+              className="pl-9 pr-4 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500 w-full"
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+            />
           </div>
         </div>
 
@@ -186,23 +183,21 @@ export default function OfficerDash() {
               <tr>
                 <th className="p-4">Token</th>
                 <th className="p-4">Farmer</th>
-                <th className="p-4">Status</th>
+                <th className="p-4">Current Stage</th>
                 <th className="p-4 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filteredQueue.map(t => (
-                <tr key={t._id} className={`hover:bg-slate-50 transition-colors ${t.status === 'PROCESSING' ? 'bg-green-50/50' : ''}`}>
+              {myWorklist.map(t => (
+                <tr key={t._id} className="hover:bg-slate-50 transition-colors">
                   <td className="p-4">
-                    <span className="font-black text-primary-600 bg-primary-50 px-2 py-1 rounded-md">{t.tokenNumber}</span>
+                    <span className="font-black text-primary-600 bg-primary-50 px-2 py-1 rounded-md">{t.tokenNumber || 'N/A'}</span>
                   </td>
                   <td className="p-4">
                     <div className="text-sm font-bold text-slate-800">{t.farmer?.name || 'N/A'}</div>
                   </td>
                   <td className="p-4">
-                    <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-full ${
-                      t.status === 'PROCESSING' ? 'bg-green-100 text-green-600' : 'bg-amber-100 text-amber-600'
-                    }`}>
+                    <span className="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-amber-100 text-amber-600">
                       {t.status}
                     </span>
                   </td>
@@ -216,12 +211,12 @@ export default function OfficerDash() {
                   </td>
                 </tr>
               ))}
-              {filteredQueue.length === 0 && (
+              {myWorklist.length === 0 && (
                 <tr>
                   <td colSpan="4" className="p-12 text-center">
                     <div className="flex flex-col items-center gap-2 text-slate-400">
-                      <Users size={48} strokeWidth={1} />
-                      <p className="font-medium">Queue is empty.</p>
+                      <CheckCircle size={48} strokeWidth={1} />
+                      <p className="font-medium">All caught up! No pending tasks.</p>
                     </div>
                   </td>
                 </tr>
@@ -235,15 +230,19 @@ export default function OfficerDash() {
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl animate-in fade-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold text-slate-800">Action Panel</h3>
+              <h3 className="text-xl font-bold text-slate-800">Process Transaction</h3>
               <button onClick={() => setSelectedBooking(null)} className="text-slate-400 hover:text-slate-600 p-2 rounded-full">✕</button>
             </div>
 
             {user.role === 'reporting_officer' && (
               <form onSubmit={handleReportFarmer} className="space-y-5">
-                <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 mb-4">
-                  <p className="text-sm text-slate-600">Verify booking for check-in</p>
-                  <input name="bookingId" type="text" placeholder="Enter Booking ID" className="w-full mt-2 p-2.5 border rounded-lg text-sm" required />
+                <div className="flex items-center gap-3 p-3 bg-blue-50 text-blue-700 rounded-xl border border-blue-100 mb-4">
+                  <UserCheck size={20} />
+                  <p className="text-sm font-medium">Verify physical arrival</p>
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold text-slate-500 uppercase">Booking Acknowledgement No.</label>
+                  <input name="bookingId" type="text" placeholder="ACK-XXXXX" className="w-full p-2.5 border rounded-lg text-sm" required />
                 </div>
                 <button type="submit" disabled={loading} className="w-full bg-primary-600 text-white py-3 rounded-xl font-bold transition-all">
                   {loading ? 'Reporting...' : 'Verify & Issue Token'}
@@ -253,25 +252,25 @@ export default function OfficerDash() {
 
             {user.role === 'weighing_officer' && (
               <form onSubmit={handleWeighFarmer} className="space-y-5">
-                <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 mb-4">
-                  <p className="text-sm font-bold text-slate-800">Token: {selectedBooking.tokenNumber}</p>
-                  <p className="text-xs text-slate-500">Record actual crop weight</p>
+                <div className="flex items-center gap-3 p-3 bg-green-50 text-green-700 rounded-xl border border-green-100 mb-4">
+                  <Scale size={20} />
+                  <p className="text-sm font-medium">Token: {selectedBooking.tokenNumber} | Recording Weight</p>
                 </div>
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-500 uppercase">Actual Weight (Kg)</label>
                   <input name="weight" type="number" step="0.01" className="w-full p-2.5 border rounded-lg text-sm" required />
                 </div>
                 <button type="submit" disabled={loading} className="w-full bg-green-600 text-white py-3 rounded-xl font-bold transition-all">
-                  {loading ? 'Saving...' : 'Save Weight'}
+                  {loading ? 'Saving...' : 'Save Weight & Move to Grading'}
                 </button>
               </form>
             )}
 
             {user.role === 'grade_officer' && (
               <form onSubmit={handleGradeFarmer} className="space-y-5">
-                <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 mb-4">
-                  <p className="text-sm font-bold text-slate-800">Token: {selectedBooking.tokenNumber}</p>
-                  <p className="text-xs text-slate-500">Quality assessment</p>
+                <div className="flex items-center gap-3 p-3 bg-amber-50 text-amber-700 rounded-xl border border-amber-100 mb-4">
+                  <Award size={20} />
+                  <p className="text-sm font-medium">Token: {selectedBooking.tokenNumber} | Quality Check</p>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
@@ -299,16 +298,16 @@ export default function OfficerDash() {
                   <textarea name="remarks" className="w-full p-2.5 border rounded-lg text-sm" rows="2"></textarea>
                 </div>
                 <button type="submit" disabled={loading} className="w-full bg-green-600 text-white py-3 rounded-xl font-bold transition-all">
-                  {loading ? 'Saving...' : 'Confirm Grade'}
+                  {loading ? 'Saving...' : 'Confirm Grade & Move to Payment'}
                 </button>
               </form>
             )}
 
             {user.role === 'payment_officer' && (
               <form onSubmit={handlePayment} className="space-y-5">
-                <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 mb-4">
-                  <p className="text-sm font-bold text-slate-800">Token: {selectedBooking.tokenNumber}</p>
-                  <p className="text-xs text-slate-500">Final payment processing</p>
+                <div className="flex items-center gap-3 p-3 bg-indigo-50 text-indigo-700 rounded-xl border border-indigo-100 mb-4">
+                  <CreditCard size={20} />
+                  <p className="text-sm font-medium">Token: {selectedBooking.tokenNumber} | Final Payment</p>
                 </div>
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-500 uppercase">Amount (₹)</label>
@@ -328,7 +327,7 @@ export default function OfficerDash() {
                   <input name="ref" type="text" className="w-full p-2.5 border rounded-lg text-sm" />
                 </div>
                 <button type="submit" disabled={loading} className="w-full bg-green-600 text-white py-3 rounded-xl font-bold transition-all">
-                  {loading ? 'Processing...' : 'Mark as Paid'}
+                  {loading ? 'Processing...' : 'Mark as Paid & Complete'}
                 </button>
               </form>
             )}

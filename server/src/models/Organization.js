@@ -13,8 +13,8 @@ const organizationSchema = new mongoose.Schema(
     state: { type: String, required: true },
     status: {
       type: String,
-      enum: ['active', 'inactive', 'suspended'],
-      default: 'active'
+      enum: ['pending', 'active', 'rejected'],
+      default: 'pending',
     },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   },

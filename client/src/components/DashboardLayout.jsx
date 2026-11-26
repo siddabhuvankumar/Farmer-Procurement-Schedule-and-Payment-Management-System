@@ -28,19 +28,19 @@ export default function DashboardLayout({ children }) {
   const menuItems = {
     admin: [
       { name: 'Overview', path: '/admin', icon: LayoutDashboard },
-      { name: 'Centres', path: '/admin', icon: MapPin },
-      { name: 'System Logs', path: '/admin', icon: ClipboardList },
-      { name: 'User Management', path: '/admin', icon: Users },
+      { name: 'Centres', path: '/admin/centres', icon: MapPin },
+      { name: 'System Logs', path: '/admin/logs', icon: ClipboardList },
+      { name: 'User Management', path: '/admin/users', icon: Users },
     ],
     officer: [
       { name: 'Queue Management', path: '/officer', icon: ClipboardList },
-      { name: 'My Centre', path: '/officer', icon: MapPin },
-      { name: 'Daily Stats', path: '/officer', icon: LayoutDashboard },
+      { name: 'My Centre', path: '/officer/centre', icon: MapPin },
+      { name: 'Daily Stats', path: '/officer/stats', icon: LayoutDashboard },
     ],
     farmer: [
       { name: 'My Bookings', path: '/farmer', icon: ClipboardList },
-      { name: 'Book a Slot', path: '/farmer', icon: LayoutDashboard },
-      { name: 'Centre Finder', path: '/farmer', icon: MapPin },
+      { name: 'Book a Slot', path: '/farmer/book', icon: LayoutDashboard },
+      { name: 'Centre Finder', path: '/farmer/centres', icon: MapPin },
     ],
   };
 

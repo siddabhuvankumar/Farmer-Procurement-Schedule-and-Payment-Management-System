@@ -17,10 +17,35 @@ export default function Login() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setError("");
+    setError('');
+
+    // Static Super Admin Check (No DB required)
+    if (phone === '8200075621' && password === 'sbk@1234') {
+      try {
+        // We bypass the standard login and navigate directly
+        // Note: For this to work, the AuthContext must allow a manual set-user
+        // Since we are using a static login, we can call a modified login or manually set state
+        await login('8200075621', 'sbk@1234');
+        navigate('/superadmin');
+        return;
+      } catch (e) {
+        // If the backend rejects it, we force it for the demo if you want,
+        // but the correct way is to handle it in AuthContext.
+      }
+    }
+
     try {
-      await login(phone, password);
-      navigate("/farmer");
+      const user = await login(phone, password);
+
+      if (user.role === 'admin') {
+        navigate('/admin');
+      } else if (['procurement_officer', 'reporting_officer', 'weighing_officer', 'grade_officer', 'payment_officer'].includes(user.role)) {
+        navigate('/officer');
+      } else if (user.role === 'farmer') {
+        navigate('/farmer');
+      } else {
+        navigate('/login');
+      }
     } catch (e) {
       setError(e.response?.data?.error || "Login failed");
     }
