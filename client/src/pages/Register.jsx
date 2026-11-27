@@ -219,6 +219,8 @@ export default function Register() {
           "bg-primary-fixed/30 border-primary-fixed text-on-primary-fixed",
         noticeIcon: "text-primary",
         noticeIconName: "verified",
+        mobileHeaderBg: "bg-primary",
+        mobileHeaderText: "text-on-primary",
       }
     : {
         // BROWN / AMBER theme (organization)
@@ -248,6 +250,8 @@ export default function Register() {
           "bg-secondary-fixed/40 border-secondary-container text-on-secondary-fixed",
         noticeIcon: "text-secondary",
         noticeIconName: "warning",
+        mobileHeaderBg: "bg-secondary",
+        mobileHeaderText: "text-on-secondary",
       };
 
   const inputBase =
@@ -257,6 +261,20 @@ export default function Register() {
   return (
     <div className="bg-surface text-on-surface min-h-screen antialiased font-body-md selection:bg-primary-fixed selection:text-on-primary-fixed">
       <div className="min-h-screen flex flex-col lg:flex-row relative bg-surface">
+        {/* ============================================================ */}
+        {/* MOBILE HEADER — back to home             */}
+        {/* ============================================================ */}
+        <header className="lg:hidden sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-outline-variant/60 px-4 py-3 flex items-center justify-between shadow-sm">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface hover:text-primary transition-all text-xs font-semibold"
+          >
+            <span className="material-symbols-outlined text-base">
+              arrow_back
+            </span>
+            <span>Back</span>
+          </Link>
+        </header>
         {/* ============================================================ */}
         {/* LEFT BRANDING PANEL — image + overlay swap with role         */}
         {/* ============================================================ */}

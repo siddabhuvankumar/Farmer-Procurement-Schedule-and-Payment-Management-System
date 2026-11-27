@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { Wheat } from "lucide-react";
 
 const navLinks = [
-  { label: "About Us", href: "about" },
-  { label: "Features", href: "features" },
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/about" },
+  { label: "Features", href: "/features" },
 ];
 
 export default function Header() {
@@ -89,14 +90,14 @@ export default function Header() {
               <a
                 onClick={() => setMenuOpen(false)}
                 className="w-full text-center py-3 rounded-full border border-emerald-400/40 text-emerald-200 font-label-lg text-sm font-bold hover:bg-white/5 active:bg-white/10 transition-colors"
-                href="#login"
+                href="/login"
               >
                 Login
               </a>
               <a
                 onClick={() => setMenuOpen(false)}
                 className="w-full text-center py-3.5 rounded-full bg-emerald-400 text-[#07241a] font-label-lg text-sm font-bold hover:bg-emerald-300 active:scale-[0.99] transition-all shadow-md shadow-emerald-950/30"
-                href="#register"
+                href="/register"
               >
                 Register
               </a>
