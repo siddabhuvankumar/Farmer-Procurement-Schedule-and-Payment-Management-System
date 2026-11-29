@@ -16,6 +16,10 @@ const weighingRoutes = require('./routes/weighingRoutes');
 const qualityRoutes = require('./routes/qualityRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const reportRoutes = require('./routes/reportRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const auditRoutes = require('./routes/auditRoutes');
+const messageRoutes = require('./routes/messageRoutes');
 
 const app = express();
 app.use(cors());
@@ -43,6 +47,10 @@ app.use('/api/weighing', weighingRoutes);
 app.use('/api/quality', qualityRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/audit', auditRoutes);
+app.use('/api/messages', messageRoutes);
 
 app.use((err, req, res, next) => {
   console.error('[err]', err.message);

@@ -6,9 +6,14 @@ import {
   UserCheck, Scale, Award, CreditCard, AlertCircle
 } from 'lucide-react';
 import io from 'socket.io-client';
+import ProcurementOfficerPanel from './ProcurementOfficerPanel';
+import ReportingOfficerPanel from './ReportingOfficerPanel';
+import WeighingOfficerPanel from './WeighingOfficerPanel';
+import GradeOfficerPanel from './GradeOfficerPanel';
+import PaymentOfficerPanel from './PaymentOfficerPanel';
 
 // Replace with your actual backend URL
-const socket = io('http://localhost:5000/api');
+const socket = io('http://localhost:5000');
 
 export default function OfficerDash() {
   const { user } = useAuth();
@@ -19,6 +24,7 @@ export default function OfficerDash() {
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
+    if (['procurement_officer', 'reporting_officer', 'weighing_officer', 'grade_officer', 'payment_officer'].includes(user?.role)) return;
     fetchQueue();
     fetchStats();
     if (user?.centre) {
@@ -135,6 +141,12 @@ export default function OfficerDash() {
     } catch (e) { alert(e.response?.data?.error || 'Error processing payment'); }
     finally { setLoading(false); }
   }
+
+  if (user?.role === 'procurement_officer') return <ProcurementOfficerPanel />;
+  if (user?.role === 'reporting_officer') return <ReportingOfficerPanel />;
+  if (user?.role === 'weighing_officer') return <WeighingOfficerPanel />;
+  if (user?.role === 'grade_officer') return <GradeOfficerPanel />;
+  if (user?.role === 'payment_officer') return <PaymentOfficerPanel />;
 
   return (
     <div className="space-y-8">

@@ -28,9 +28,9 @@ export default function DashboardLayout({ children }) {
   const menuItems = {
     admin: [
       { name: 'Overview', path: '/admin', icon: LayoutDashboard },
-      { name: 'Centres', path: '/admin/centres', icon: MapPin },
-      { name: 'System Logs', path: '/admin/logs', icon: ClipboardList },
-      { name: 'User Management', path: '/admin/users', icon: Users },
+      { name: 'Centres', path: '/admin?section=centres', icon: MapPin },
+      { name: 'System Logs', path: '/admin?section=reports', icon: ClipboardList },
+      { name: 'User Management', path: '/admin?section=officers', icon: Users },
     ],
     officer: [
       { name: 'Queue Management', path: '/officer', icon: ClipboardList },
@@ -38,13 +38,18 @@ export default function DashboardLayout({ children }) {
       { name: 'Daily Stats', path: '/officer/stats', icon: LayoutDashboard },
     ],
     farmer: [
-      { name: 'My Bookings', path: '/farmer', icon: ClipboardList },
-      { name: 'Book a Slot', path: '/farmer/book', icon: LayoutDashboard },
-      { name: 'Centre Finder', path: '/farmer/centres', icon: MapPin },
+      { name: 'My Bookings', path: '/farmer?section=bookings', icon: ClipboardList },
+      { name: 'Book a Slot', path: '/farmer?section=book', icon: LayoutDashboard },
+      { name: 'Centre Finder', path: '/farmer?section=centres', icon: MapPin },
     ],
   };
 
+  menuItems.super_admin = [
+    { name: 'Organizations', path: '/superadmin?section=organizations', icon: LayoutDashboard },
+    { name: 'Reports & Audit', path: '/superadmin?section=oversight', icon: ClipboardList },
+  ];
   const currentMenu = menuItems[user?.role] || [];
+  const isActive = (path) => location.pathname + location.search === path || (path === '/admin?section=overview' && location.pathname === '/admin');
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
@@ -62,7 +67,8 @@ export default function DashboardLayout({ children }) {
       <aside className={`
         fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 transition-transform duration-300 ease-in-out
         ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-        md:relative md:translate-x-0
+        md:relative md:translate-x-0 md:transition-all md:overflow-hidden
+        ${isSidebarOpen ? 'md:w-64' : 'md:w-0 md:border-r-0'}
       `}>
         <div className="h-full flex flex-col">
           {/* Logo Area */}
@@ -90,18 +96,19 @@ export default function DashboardLayout({ children }) {
               <Link
                 key={item.path}
                 to={item.path}
+                onClick={() => { if (window.innerWidth < 768) setIsSidebarOpen(false); }}
                 className={`
                   flex items-center justify-between px-3 py-2.5 rounded-lg transition-all group
-                  ${location.pathname === item.path
+                  ${isActive(item.path)
                     ? 'bg-primary-50 text-primary-700 font-bold shadow-sm'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}
                 `}
               >
                 <div className="flex items-center gap-3">
-                  <item.icon size={20} className={location.pathname === item.path ? 'text-primary-600' : 'text-slate-400 group-hover:text-slate-600'} />
+                  <item.icon size={20} className={isActive(item.path) ? 'text-primary-600' : 'text-slate-400 group-hover:text-slate-600'} />
                   <span className="text-sm">{item.name}</span>
                 </div>
-                {location.pathname === item.path && <ChevronRight size={16} />}
+                {isActive(item.path) && <ChevronRight size={16} />}
               </Link>
             ))}
 
@@ -151,7 +158,7 @@ export default function DashboardLayout({ children }) {
               <Menu size={20} />
             </button>
             <h1 className="text-lg font-bold text-slate-800">
-              {currentMenu.find(i => i.path === location.pathname)?.name || 'Dashboard'}
+              {currentMenu.find(i => isActive(i.path))?.name || 'Dashboard'}
             </h1>
           </div>
 

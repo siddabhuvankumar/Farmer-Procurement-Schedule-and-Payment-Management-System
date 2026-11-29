@@ -3,7 +3,8 @@ const mongoose = require('mongoose');
 const notificationSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    organizationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization' },
+    organizationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', index: true },
+    centreId: { type: mongoose.Schema.Types.ObjectId, ref: 'ProcurementCentre', index: true },
     type: {
       type: String,
       enum: [
@@ -11,13 +12,22 @@ const notificationSchema = new mongoose.Schema(
         'BOOKING_REMINDER',
         'BOOKING_CANCELLED',
         'BOOKING_RESCHEDULED',
+        'BOOKING_ACTION_REQUIRED',
         'AUTO_CANCELLED',
         'REPORTING_REMINDER',
         'TOKEN_GENERATED',
         'QUEUE_UPDATE',
         'PROCUREMENT_UPDATE',
         'PAYMENT_UPDATE',
-        'ADMIN_ANNOUNCEMENT'
+        'ADMIN_ANNOUNCEMENT',
+        'ORG_REGISTERED',
+        'ORG_APPROVED',
+        'ORG_REJECTED',
+        'CENTRE_CREATED',
+        'OFFICER_CREATED',
+        'CENTRE_UPDATED',
+        'ORG_BLOCKED',
+        'ORG_UNBLOCKED'
       ],
       required: true
     },

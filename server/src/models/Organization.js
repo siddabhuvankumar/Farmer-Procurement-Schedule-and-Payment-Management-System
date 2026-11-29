@@ -16,9 +16,15 @@ const organizationSchema = new mongoose.Schema(
       enum: ['pending', 'active', 'rejected'],
       default: 'pending',
     },
+    blockMode: { type: String, enum: ['none', 'temporary', 'permanent'], default: 'none', index: true },
+    blockExpiresAt: { type: Date, default: null },
+    blockReason: { type: String, default: '' },
+    blockedAt: { type: Date, default: null },
+    unblockedAt: { type: Date, default: null },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   },
   { timestamps: true }
 );
 
 module.exports = mongoose.model('Organization', organizationSchema);
+

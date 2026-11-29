@@ -4,10 +4,12 @@ const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     phone: { type:String, required: true, unique: true, index: true, maxlength: 10},
+    email: { type: String, trim: true, lowercase: true, sparse: true, unique: true },
     password: { type: String, required: true, minlength: 6 },
     role: {
       type: String,
       enum: [
+        'super_admin',
         'admin',
         'procurement_officer',
         'reporting_officer',

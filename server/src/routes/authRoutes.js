@@ -2,6 +2,8 @@ const router = require('express').Router();
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const { signToken, requireAuth } = require('../middleware/auth');
+const { notifySuperAdmins } = require('../services/notifications');
+const Organization = require('../models/Organization');
 
 router.post('/register', async (req, res, next) => {
   try {
@@ -42,6 +44,7 @@ router.post('/register', async (req, res, next) => {
       // 3. Update the user to link to the organization
       user.organizationId = org._id;
       await user.save();
+      await notifySuperAdmins({ type: 'ORG_REGISTERED', title: 'New organization registration', message: `${org.name} has registered and is awaiting approval.`, relatedEntityType: 'Organization', relatedEntityId: org._id, organizationId: org._id });
     }
 
     const token = signToken(user);
@@ -56,6 +59,15 @@ router.post('/login', async (req, res, next) => {
     if (!user) return res.status(401).json({ error: 'Invalid credentials' });
     const ok = await bcrypt.compare(password, user.password);
     if (!ok) return res.status(401).json({ error: 'Invalid credentials' });
+    if (user.role !== 'super_admin' && user.organizationId) {
+      const org = await Organization.findById(user.organizationId).select('status blockMode blockExpiresAt');
+      if (!org || org.status !== 'active') return res.status(403).json({ error: 'Your organization is not approved or active.' });
+      const isBlocked = org.blockMode === 'permanent' || (org.blockMode === 'temporary' && org.blockExpiresAt && org.blockExpiresAt > new Date());
+      if (isBlocked) return res.status(403).json({ error: `Your organization is blocked${org.blockMode === 'temporary' ? ' until ' + org.blockExpiresAt.toISOString() : ''}. Contact the Super Admin.` });
+      if (org.blockMode === 'temporary' && org.blockExpiresAt && org.blockExpiresAt <= new Date()) {
+        await Organization.updateOne({ _id: org._id, blockMode: 'temporary' }, { $set: { blockMode: 'none', blockExpiresAt: null, blockReason: '' } });
+      }
+    }
     const token = signToken(user);
     res.json({ token, user: sanitize(user) });
   } catch (e) { next(e); }
