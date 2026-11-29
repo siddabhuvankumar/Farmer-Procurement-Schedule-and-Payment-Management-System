@@ -54,7 +54,7 @@ export default function Home() {
               <div className="flex flex-col lg:flex-row items-center justify-center gap-3 lg:gap-4 pt-3 sm:pt-4 w-full max-w-md lg:max-w-none mx-auto">
                 <a
                   className="w-full lg:w-auto inline-flex items-center justify-center h-[50px] sm:h-[52px] px-8 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-tertiary active:translate-y-px transition-all shadow-lg shadow-emerald-950/20 gap-2"
-                  href="#slots"
+                  href="login"
                 >
                   <span className="material-symbols-outlined text-[20px]">
                     calendar_month

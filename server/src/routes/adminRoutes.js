@@ -113,6 +113,30 @@ router.patch('/centres/:id', requireAuth, requireRole('admin'), async (req, res,
 });
 
 // Admin: Create Specialized Officer
+// router.post('/officers', requireAuth, requireRole('admin'), async (req, res, next) => {
+//   try {
+//     const { name, email, phone, password, role, centreId } = req.body;
+//     const validRoles = ['procurement_officer', 'reporting_officer', 'weighing_officer', 'grade_officer', 'payment_officer'];
+//     if (!validRoles.includes(role)) return res.status(400).json({ error: 'Invalid officer role' });
+
+//     const centre = await ProcurementCentre.findOne({ _id: centreId, organizationId: req.user.organizationId });
+//     if (!centre) return res.status(400).json({ error: 'Select a centre belonging to your organization.' });
+
+//     if (email && await User.findOne({ email: String(email).trim().toLowerCase() })) return res.status(409).json({ error: 'This email address is already in use.' });
+//     const bcrypt = require('bcryptjs');
+//     const hashed_password = await bcrypt.hash(password, 10);
+
+//     const officer = await User.create({
+//       name, email: email ? String(email).trim().toLowerCase() : undefined, phone, password: hashed_password, role,
+//       organizationId: req.user.organizationId,
+//       centre: centreId
+//     });
+//     await notifyOrganizationAdmins(req.user.organizationId, { type: 'OFFICER_CREATED', title: 'Officer account created', message: `${name} was added as ${role.replaceAll('_', ' ')}.`, relatedEntityType: 'User', relatedEntityId: officer._id, centreId: centreId });
+//     await notifySuperAdmins({ type: 'OFFICER_CREATED', title: 'New organization officer', message: `A ${role.replaceAll('_', ' ')} account was created for an organization.`, relatedEntityType: 'User', relatedEntityId: officer._id, organizationId: req.user.organizationId, centreId: centreId });
+//     res.status(201).json({ officer });
+//   } catch (e) { next(e); }
+// });
+// Admin: Create Specialized Officer
 router.post('/officers', requireAuth, requireRole('admin'), async (req, res, next) => {
   try {
     const { name, email, phone, password, role, centreId } = req.body;
@@ -122,17 +146,34 @@ router.post('/officers', requireAuth, requireRole('admin'), async (req, res, nex
     const centre = await ProcurementCentre.findOne({ _id: centreId, organizationId: req.user.organizationId });
     if (!centre) return res.status(400).json({ error: 'Select a centre belonging to your organization.' });
 
-    if (email && await User.findOne({ email: String(email).trim().toLowerCase() })) return res.status(409).json({ error: 'This email address is already in use.' });
+    if (email && await User.findOne({ email: String(email).trim().toLowerCase() }))
+      return res.status(409).json({ error: 'This email address is already in use.' });
+
     const bcrypt = require('bcryptjs');
     const hashed_password = await bcrypt.hash(password, 10);
 
     const officer = await User.create({
-      name, email: email ? String(email).trim().toLowerCase() : undefined, phone, password: hashed_password, role,
+      name,
+      email: email ? String(email).trim().toLowerCase() : undefined,
+      phone,
+      password: hashed_password,
+      role,
       organizationId: req.user.organizationId,
       centre: centreId
     });
-    await notifyOrganizationAdmins(req.user.organizationId, { type: 'OFFICER_CREATED', title: 'Officer account created', message: `${name} was added as ${role.replaceAll('_', ' ')}.`, relatedEntityType: 'User', relatedEntityId: officer._id, centreId: centreId });
-    await notifySuperAdmins({ type: 'OFFICER_CREATED', title: 'New organization officer', message: `A ${role.replaceAll('_', ' ')} account was created for an organization.`, relatedEntityType: 'User', relatedEntityId: officer._id, organizationId: req.user.organizationId, centreId: centreId });
+
+    // Notifications must NOT break the main flow.
+    try {
+      await notifyOrganizationAdmins(req.user.organizationId, { /* ... */ });
+    } catch (notifyErr) {
+      console.error('notifyOrganizationAdmins failed:', notifyErr);
+    }
+    try {
+      await notifySuperAdmins({ /* ... */ });
+    } catch (notifyErr) {
+      console.error('notifySuperAdmins failed:', notifyErr);
+    }
+
     res.status(201).json({ officer });
   } catch (e) { next(e); }
 });
@@ -174,10 +215,22 @@ router.patch('/officers/:id', requireAuth, requireRole('admin'), async (req, res
 });
 
 // Admin: Delete Officer
+// router.delete('/officers/:id', requireAuth, requireRole('admin'), async (req, res, next) => {
+//   try {
+//     const officer = await User.findOneAndDelete({ _id: req.params.id, organizationId: req.user.organizationId, role: { $ne: 'admin' } });
+//     if (!officer) return res.status(404).json({ error: 'Officer not found' });
+//     res.json({ message: 'Officer deleted successfully' });
+//   } catch (e) { next(e); }
+// });
 router.delete('/officers/:id', requireAuth, requireRole('admin'), async (req, res, next) => {
   try {
-    const officer = await User.findOneAndDelete({ _id: req.params.id, organizationId: req.user.organizationId, role: { $ne: 'admin' } });
-    if (!officer) return res.status(404).json({ error: 'Officer not found' });
+    const validRoles = ['procurement_officer', 'reporting_officer', 'weighing_officer', 'grade_officer', 'payment_officer'];
+    const officer = await User.findOneAndDelete({
+      _id: req.params.id,
+      organizationId: req.user.organizationId,
+      role: { $in: validRoles }
+    });
+    if (!officer) return res.status(404).json({ error: 'Officer not found in your organization.' });
     res.json({ message: 'Officer deleted successfully' });
   } catch (e) { next(e); }
 });
