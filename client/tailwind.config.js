@@ -1,25 +1,3 @@
-// /** @type {import('tailwindcss').Config} */
-// export default {
-//   content: [
-//     "./index.html",
-//     "./src/**/*.{js,ts,jsx,tsx}",
-//   ],
-//   theme: {
-//     extend: {
-//       colors: {
-//         primary: {
-//           50: '#f0f9ff',
-//           100: '#e0f2fe',
-//           500: '#0ea5e9',
-//           600: '#0284c7',
-//           700: '#0369a1',
-//         },
-//         accent: '#f59e0b',
-//       },
-//     },
-//   },
-//   plugins: [],
-// }
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -75,6 +53,36 @@ export default {
         "on-secondary": "#ffffff",
         "on-error-container": "#93000a",
         "inverse-on-surface": "#eaf1ff",
+        dark: {
+  background: "#0B1511",
+  surface: "#122019",
+  "surface-container-lowest": "#122019",
+  "surface-container-low": "#17291F",
+  "surface-container": "#1D3326",
+  "surface-container-high": "#294333",
+  "surface-container-highest": "#35523F",
+
+  primary: "#78B58B",
+  "on-primary": "#0B1511",
+  "primary-container": "#254C34",
+  "on-primary-container": "#A9CBB2",
+
+  secondary: "#C4A66A",
+  "on-secondary": "#1A2118",
+
+  tertiary: "#79A991",
+  "on-tertiary": "#0B1511",
+
+  "on-background": "#A9CBB2",
+  "on-surface": "#A9CBB2",
+  "on-surface-variant": "#789783",
+
+  outline: "#496653",
+  "outline-variant": "#304B39",
+
+  error: "#D98278",
+  "error-container": "#542C27",
+}
       },
       borderRadius: {
         DEFAULT: "0.25rem",

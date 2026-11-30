@@ -7,6 +7,7 @@ import React, {
 } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
 import api from "../api/api";
 import {
   Calendar,
@@ -62,6 +63,7 @@ export default function FarmerDash() {
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useTheme();
   const [booking, setBooking] = useState(null);
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);

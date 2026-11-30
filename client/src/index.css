@@ -19,6 +19,7 @@ body {
 @tailwind components;
 @tailwind utilities;
 
+/* Material Symbols */
 .material-symbols-outlined {
   font-variation-settings:
     "FILL" 0,
@@ -29,12 +30,14 @@ body {
   vertical-align: middle;
   line-height: 1;
 }
+
 .material-symbols-outlined[data-weight="fill"] {
   font-variation-settings:
     "FILL" 1,
     "wght" 500;
 }
 
+/* Scroll Reveal */
 .scroll-reveal {
   opacity: 0;
   transform: translateY(28px);
@@ -43,6 +46,7 @@ body {
     transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
+
 .scroll-reveal-up {
   opacity: 0;
   transform: translateY(36px);
@@ -50,6 +54,7 @@ body {
     opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 .scroll-reveal-down {
   opacity: 0;
   transform: translateY(-24px);
@@ -57,6 +62,7 @@ body {
     opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 .scroll-reveal.is-revealed,
 .scroll-reveal-up.is-revealed,
 .scroll-reveal-down.is-revealed {
@@ -64,6 +70,7 @@ body {
   transform: translateY(0);
 }
 
+/* Ambient Glow */
 .ambient-glow {
   position: absolute;
   border-radius: 9999px;
@@ -71,4 +78,188 @@ body {
   pointer-events: none;
   z-index: 0;
   opacity: 0.55;
+}
+
+/* =================================
+   LIGHT AND DARK THEME
+================================= */
+
+/* Light Theme */
+:root {
+  color-scheme: light;
+
+  --app-background: #f8f9ff;
+  --app-surface: #ffffff;
+  --app-surface-low: #eff4ff;
+  --app-surface-container: #e6eeff;
+  --app-text: #121c2a;
+  --app-text-secondary: #404945;
+  --app-border: #c0c9c3;
+}
+
+/* Dark Theme */
+html.dark {
+  color-scheme: dark;
+
+  --app-background: #0b1511;
+  --app-surface: #122019;
+  --app-surface-low: #17291f;
+  --app-surface-container: #1d3326;
+
+  --app-text: #a9cbb2;
+  --app-text-secondary: #789783;
+  --app-border: #304b39;
+}
+/* Background Colors */
+.bg-background {
+  background-color: var(--app-background);
+}
+
+.bg-surface-container-lowest {
+  background-color: var(--app-surface);
+}
+
+.bg-surface-container-low {
+  background-color: var(--app-surface-low);
+}
+
+.bg-surface-container {
+  background-color: var(--app-surface-container);
+}
+
+/* Text Colors */
+.text-on-background,
+.text-on-surface {
+  color: var(--app-text);
+}
+
+.text-on-surface-variant {
+  color: var(--app-text-secondary);
+}
+
+/* Border Colors */
+.border-outline-variant {
+  border-color: var(--app-border);
+}
+
+/* Smooth Theme Transition */
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--app-background);
+  color: var(--app-text);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* Glassmorphism dark theme */
+.glass-panel {
+  background: rgba(24, 60, 42, 0.35);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(120, 181, 139, 0.18);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+}
+
+.glass-card {
+  background: rgba(36, 88, 59, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(120, 181, 139, 0.16);
+}
+
+.glass-card:hover {
+  background: rgba(36, 88, 59, 0.38);
+  border-color: rgba(120, 181, 139, 0.35);
+}
+
+.glass-sidebar {
+  background: rgba(12, 32, 21, 0.72);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-right: 1px solid rgba(120, 181, 139, 0.15);
+}
+
+html.dark body {
+  background:
+    radial-gradient(
+      circle at 15% 15%,
+      rgba(31, 100, 59, 0.22),
+      transparent 35%
+    ),
+    radial-gradient(circle at 85% 80%, rgba(25, 85, 55, 0.18), transparent 35%),
+    #091710;
+}
+
+/* ==========================================
+   GLOBAL DARK GLASS THEME
+   Applies across ALL pages automatically
+========================================== */
+
+html.dark {
+  --app-background: #091710;
+  --app-surface: rgba(18, 48, 31, 0.72);
+  --app-surface-low: rgba(24, 64, 41, 0.55);
+  --app-surface-container: rgba(34, 83, 52, 0.38);
+
+  --app-text: #a9cbb2;
+  --app-text-secondary: #789783;
+  --app-border: rgba(120, 181, 139, 0.2);
+}
+
+/* Main backgrounds */
+html.dark .bg-white,
+html.dark .bg-slate-50,
+html.dark .bg-slate-100,
+html.dark .bg-gray-50,
+html.dark .bg-gray-100,
+html.dark .bg-background,
+html.dark .bg-surface,
+html.dark .bg-surface-container-low,
+html.dark .bg-surface-container,
+html.dark .bg-surface-container-lowest {
+  background: rgba(18, 48, 31, 0.55) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Dark glass for cards and panels */
+html.dark .rounded-xl,
+html.dark .rounded-2xl {
+  border-color: rgba(120, 181, 139, 0.16);
+}
+
+/* Header, sidebar and footer */
+html.dark header,
+html.dark aside,
+html.dark footer {
+  background-color: rgba(12, 36, 23, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Global hover backgrounds */
+html.dark [class*="hover:bg-white"]:hover,
+html.dark [class*="hover:bg-slate"]:hover,
+html.dark [class*="hover:bg-gray"]:hover,
+html.dark [class*="hover:bg-surface"]:hover {
+  background: rgba(65, 140, 85, 0.22) !important;
+}
+
+/* Buttons and clickable items */
+html.dark button:hover,
+html.dark a:hover {
+  transition: background-color 0.25s ease;
+}
+
+/* Borders */
+html.dark .border-slate-200,
+html.dark .border-gray-200,
+html.dark .border-outline-variant {
+  border-color: rgba(120, 181, 139, 0.2) !important;
 }

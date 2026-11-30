@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../api/api";
 import OperationsCenter from "./OperationsCenter";
@@ -51,7 +51,10 @@ const emptyOfficer = {
 export default function AdminDash() {
   const { user } = useAuth();
   const location = useLocation();
-  const [activeTab, setActiveTab] = useState("overview");
+  const navigate = useNavigate();
+  const activeTab =
+    new URLSearchParams(location.search).get("section") || "overview";
+  // const [activeTab, setActiveTab] = useState("overview");
   const [centres, setCentres] = useState([]);
   const [officers, setOfficers] = useState([]);
   const [stats, setStats] = useState(null);
@@ -95,9 +98,10 @@ export default function AdminDash() {
 
   useEffect(() => {
     const section = new URLSearchParams(location.search).get("section");
-    if (["overview", "centres", "officers", "reports"].includes(section))
-      setActiveTab(section);
-  }, [location.search]);
+    if (!section) {
+      navigate("/admin?section=overview", { replace: true });
+    }
+  }, [location.search, navigate]);
 
   async function createCentre(e) {
     e.preventDefault();
@@ -263,7 +267,7 @@ export default function AdminDash() {
           ].map(([key, label, Icon]) => (
             <button
               key={key}
-              onClick={() => setActiveTab(key)}
+              onClick={() => navigate(`/admin?section=${key}`)}
               className={`px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-colors ${
                 activeTab === key
                   ? "bg-primary text-on-primary"

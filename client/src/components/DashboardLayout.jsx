@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import {
   LayoutDashboard,
   MapPin,
@@ -14,6 +15,7 @@ import {
   Wheat,
   Sun,
   Moon,
+  Megaphone,
 } from "lucide-react";
 
 /* Per-item accent colors — first menu gets brand, others rotate */
@@ -44,6 +46,8 @@ export default function DashboardLayout({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const { theme, toggleTheme, setLightTheme } = useTheme();
+  const [isAnnouncementOpen, setIsAnnouncementOpen] = useState(false);
 
   // Open on desktop, closed on mobile by default
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
@@ -54,56 +58,67 @@ export default function DashboardLayout({ children }) {
   // ── Settings Modal + Theme State ───────────────────────────
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  const [theme, setTheme] = useState(() => {
-    if (typeof window === "undefined") return "light";
-    const saved = localStorage.getItem("theme");
-    if (saved) return saved;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  });
+  // const [theme, setTheme] = useState(() => {
+  //   if (typeof window === "undefined") return "light";
+  //   const saved = localStorage.getItem("theme");
+  //   if (saved) return saved;
+  //   return window.matchMedia("(prefers-color-scheme: dark)").matches
+  //     ? "dark"
+  //     : "light";
+  // });
 
   // Apply theme to <html> + persist
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-    localStorage.setItem("theme", theme);
-  }, [theme]);
+  // useEffect(() => {
+  //   const root = document.documentElement;
+  //   if (theme === "dark") {
+  //     root.classList.add("dark");
+  //   } else {
+  //     root.classList.remove("dark");
+  //   }
+  //   localStorage.setItem("theme", theme);
+  // }, [theme]);
 
   // Close modal on Escape key
   useEffect(() => {
-    if (!isSettingsOpen) return;
+    if (!isSettingsOpen && !isAnnouncementOpen) return;
 
     const handleEscape = (e) => {
-      if (e.key === "Escape") setIsSettingsOpen(false);
+      if (e.key === "Escape") {
+        setIsSettingsOpen(false);
+        setIsAnnouncementOpen(false);
+      }
     };
 
     document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [isSettingsOpen]);
 
-  const toggleTheme = () =>
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isSettingsOpen, isAnnouncementOpen]);
+
+  // const toggleTheme = () =>
+  //   setTheme((prev) => (prev === "dark" ? "light" : "dark"));
 
   const handleLogout = () => {
     logout();
+    setLightTheme();
     navigate("/login");
   };
 
   const menuItems = {
     admin: [
-      { name: "Overview", path: "/admin", icon: LayoutDashboard },
+      {
+        name: "Overview",
+        path: "/admin?section=overview",
+        icon: LayoutDashboard,
+      },
       { name: "Centres", path: "/admin?section=centres", icon: MapPin },
+      { name: "User Management", path: "/admin?section=officers", icon: Users },
       {
         name: "System Logs",
         path: "/admin?section=reports",
         icon: ClipboardList,
       },
-      { name: "User Management", path: "/admin?section=officers", icon: Users },
     ],
     officer: [
       { name: "Queue Management", path: "/officer", icon: ClipboardList },
@@ -137,9 +152,9 @@ export default function DashboardLayout({ children }) {
   ];
 
   const currentMenu = menuItems[user?.role] || [];
-  const isActive = (path) =>
-    location.pathname + location.search === path ||
-    (path === "/admin?section=overview" && location.pathname === "/admin");
+  const isActive = (path) => {
+    return location.pathname + location.search === path;
+  };
 
   const roleGradient =
     {
@@ -228,6 +243,18 @@ export default function DashboardLayout({ children }) {
               </Link>
             );
           })}
+          {/* Announcements Button */}
+          <button
+            type="button"
+            onClick={() => setIsAnnouncementOpen(true)}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all group"
+          >
+            <span className="p-1.5 rounded-lg bg-secondary-container text-on-secondary-container group-hover:scale-110 transition-transform shrink-0">
+              <Megaphone size={16} />
+            </span>
+
+            <span className="text-sm sm:text-base">Announcements</span>
+          </button>
 
           <div className="pt-6 px-3 py-2 text-xs font-bold text-outline uppercase tracking-wider">
             System
@@ -340,6 +367,72 @@ export default function DashboardLayout({ children }) {
         </main>
       </div>
 
+      {/* ── Right Side Announcements Panel ─────────────────── */}
+      {isAnnouncementOpen && (
+        <div className="fixed inset-0 z-[90] flex justify-end">
+          {/* Background Overlay */}
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
+            onClick={() => setIsAnnouncementOpen(false)}
+          />
+
+          {/* Announcement Drawer */}
+          <div className="relative z-10 flex flex-col w-full max-w-xl h-full bg-surface-container-lowest border-l border-outline-variant shadow-2xl animate-in slide-in-from-right duration-300">
+            {/* Header */}
+            <div className="flex items-center justify-between px-5 py-5 border-b border-outline-variant bg-surface-container-low">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-secondary-container text-on-secondary-container">
+                  <Megaphone size={21} />
+                </div>
+
+                <div>
+                  <h2 className="text-lg font-bold text-on-surface">
+                    Announcements
+                  </h2>
+                  <p className="text-xs text-on-surface-variant">
+                    Latest updates and important notices
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsAnnouncementOpen(false)}
+                className="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors"
+                aria-label="Close announcements"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Announcement Content */}
+            <div className="flex-1 overflow-y-auto p-5">
+              {/* Empty State */}
+              <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
+                <div className="w-16 h-16 rounded-2xl bg-surface-container flex items-center justify-center mb-4">
+                  <Megaphone size={30} className="text-primary" />
+                </div>
+
+                <h3 className="text-base font-bold text-on-surface mb-2">
+                  No announcements yet
+                </h3>
+
+                <p className="text-sm text-on-surface-variant max-w-xs">
+                  Important updates, notifications and notices will appear here.
+                </p>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="px-5 py-4 border-t border-outline-variant bg-surface-container-low">
+              <p className="text-xs text-center text-on-surface-variant">
+                AgriSlot PRO · Announcement Centre
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ── Settings Centered Modal (Main Page) ─────────────────── */}
       {isSettingsOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
@@ -386,20 +479,25 @@ export default function DashboardLayout({ children }) {
                 </div>
 
                 {/* Toggle Switch */}
+
                 <button
                   type="button"
                   role="switch"
                   aria-checked={theme === "dark"}
                   aria-label="Toggle dark mode"
                   onClick={toggleTheme}
-                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
-                    theme === "dark" ? "bg-primary" : "bg-outline-variant"
-                  }`}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer
+        items-center rounded-full transition-colors duration-300
+        focus:outline-none focus-visible:ring-2
+        focus-visible:ring-primary/50 focus-visible:ring-offset-2
+        dark:focus-visible:ring-offset-slate-900
+        ${theme === "dark" ? "bg-primary" : "bg-outline-variant"}`}
                 >
                   <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${
-                      theme === "dark" ? "translate-x-6" : "translate-x-1"
-                    }`}
+                    className={`pointer-events-none inline-block h-4 w-4
+      rounded-full bg-white shadow-sm transform
+      transition-transform duration-300 ease-in-out
+      ${theme === "dark" ? "translate-x-6" : "translate-x-1"}`}
                   />
                 </button>
               </div>
